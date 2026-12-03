@@ -405,19 +405,23 @@ brk_wc_class (thwchar_t wc)
     return BRK_CLASS_NBB;
 
   /*
-   * Ideographic / Kana / Hangul / Emoji ranges (UAX#14 ID/EB): map to
-   * BRK_CLASS_NBB as a break-after approximation, preserving the prior
+   * Ideographic / Kana / Hangul / Yi / Tangut / Emoji ranges (UAX#14 ID/EB):
+   * map to BRK_CLASS_NBB as a break-after approximation, preserving the prior
    * TH_ERR break-after behavior without breaking inside alphabetic words.
    * (On 16-bit wchar_t platforms such as Windows, astral code points are
    * UTF-16 surrogate pairs and remain outside single-wchar_t scope.)
    */
-  if ((0x3040UL <= u && u <= 0x30ffUL)
+  if ((0x1100UL <= u && u <= 0x11ffUL)
+      || (0x3040UL <= u && u <= 0x30ffUL)
       || (0x31f0UL <= u && u <= 0x31ffUL)
       || (0x3400UL <= u && u <= 0x4dbfUL)
       || (0x4e00UL <= u && u <= 0x9fffUL)
+      || (0xa000UL <= u && u <= 0xa4cfUL)
       || (0xac00UL <= u && u <= 0xd7afUL)
       || (0xf900UL <= u && u <= 0xfaffUL)
-      || (0x1f000UL <= u && u <= 0x1faffUL))
+      || (0x17000UL <= u && u <= 0x18dffUL)
+      || (0x1f000UL <= u && u <= 0x1faffUL)
+      || (0x20000UL <= u && u <= 0x3ffffUL))
     return BRK_CLASS_NBB;
 
   return BRK_CLASS_ALPHA;

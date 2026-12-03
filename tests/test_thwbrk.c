@@ -129,12 +129,24 @@ int main (int argc, char* argv[])
     static const thwchar_t hangul_str[] = {
       0xd55c, 0xae00, 'a', 0
     };
+    static const thwchar_t jamo_str[] = {
+      0x1100, 0x1161, 'a', 0
+    };
+    static const thwchar_t yi_str[] = {
+      0xa000, 'a', 0
+    };
     static const thwchar_t cjk_thai_str[] = {
       0x4e2d, 0x6587, 0x0e2a, 0x0e27, 0x0e31, 0x0e2a, 0x0e14, 0x0e35, 0
     };
 #if defined(WCHAR_MAX) && (WCHAR_MAX > 0xffff)
     static const thwchar_t emoji_str[] = {
       0x1f600, 'a', 'b', 0
+    };
+    static const thwchar_t tangut_str[] = {
+      0x17000, 'a', 0
+    };
+    static const thwchar_t cjk_extb_str[] = {
+      0x20000, 'a', 0
     };
 #endif
     /* 8. TIS-620 gap bytes & NBSP shim parity */
@@ -226,10 +238,38 @@ int main (int argc, char* argv[])
       exit (-1);
     }
 
+    numCut = th_brk_wc_find_breaks (brk, jamo_str, pos, MAXLINELENGTH);
+    if (numCut != 1 || pos[0] != 2) {
+      printf ("Error! Hangul Jamo break-after test failed (numCut=%d, pos[0]=%d)\n",
+              numCut, numCut > 0 ? pos[0] : -1);
+      exit (-1);
+    }
+
+    numCut = th_brk_wc_find_breaks (brk, yi_str, pos, MAXLINELENGTH);
+    if (numCut != 1 || pos[0] != 1) {
+      printf ("Error! Yi break-after test failed (numCut=%d, pos[0]=%d)\n",
+              numCut, numCut > 0 ? pos[0] : -1);
+      exit (-1);
+    }
+
 #if defined(WCHAR_MAX) && (WCHAR_MAX > 0xffff)
     numCut = th_brk_wc_find_breaks (brk, emoji_str, pos, MAXLINELENGTH);
     if (numCut != 1 || pos[0] != 1) {
       printf ("Error! Emoji break-after test failed (numCut=%d, pos[0]=%d)\n",
+              numCut, numCut > 0 ? pos[0] : -1);
+      exit (-1);
+    }
+
+    numCut = th_brk_wc_find_breaks (brk, tangut_str, pos, MAXLINELENGTH);
+    if (numCut != 1 || pos[0] != 1) {
+      printf ("Error! Tangut break-after test failed (numCut=%d, pos[0]=%d)\n",
+              numCut, numCut > 0 ? pos[0] : -1);
+      exit (-1);
+    }
+
+    numCut = th_brk_wc_find_breaks (brk, cjk_extb_str, pos, MAXLINELENGTH);
+    if (numCut != 1 || pos[0] != 1) {
+      printf ("Error! CJK Ext B break-after test failed (numCut=%d, pos[0]=%d)\n",
               numCut, numCut > 0 ? pos[0] : -1);
       exit (-1);
     }
