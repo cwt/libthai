@@ -317,6 +317,92 @@ brk_class (thchar_t c)
   return _BRK_CHARCLASS (c);
 }
 
+brk_class_t
+brk_wc_class (thwchar_t wc)
+{
+  unsigned long u = (unsigned long) wc;
+
+  if (u < 0x0080UL)
+    return _BRK_CHARCLASS (u);
+
+  if (0x0e01UL <= u && u <= 0x0e5bUL)
+    return _BRK_CHARCLASS ((u - 0x0e00UL) + 0xa0UL);
+
+  if (u > 0x10ffffUL)
+    return BRK_CLASS_NBB;
+
+  if (u <= 0x009fUL)
+    return (u == 0x0085UL) ? BRK_CLASS_MB : BRK_CLASS_NBB;
+
+  switch (u) {
+  /* Non-breaking glue & joiners */
+  case 0x00a0UL: /* NO-BREAK SPACE (GL) */
+  case 0x2011UL: /* NON-BREAKING HYPHEN (GL) */
+  case 0x202fUL: /* NARROW NO-BREAK SPACE (GL) */
+  case 0x2060UL: /* WORD JOINER (WJ) */
+  case 0xfeffUL: /* ZERO WIDTH NO-BREAK SPACE (WJ) */
+    return BRK_CLASS_NB;
+
+  /* Mandatory breaks */
+  case 0x2028UL: /* LINE SEPARATOR (BK) */
+  case 0x2029UL: /* PARAGRAPH SEPARATOR (BK) */
+    return BRK_CLASS_MB;
+
+  /* Spaces & break-after zero-width space */
+  case 0x200bUL: /* ZERO WIDTH SPACE (ZW) */
+  case 0x3000UL: /* IDEOGRAPHIC SPACE */
+    return BRK_CLASS_SPACE;
+
+  /* Ambiguous quotes */
+  case 0x00abUL: /* LEFT-POINTING DOUBLE ANGLE QUOTATION MARK (QU) */
+  case 0x00bbUL: /* RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK (QU) */
+  case 0x2018UL: /* LEFT SINGLE QUOTATION MARK (QU) */
+  case 0x2019UL: /* RIGHT SINGLE QUOTATION MARK (QU) */
+  case 0x201cUL: /* LEFT DOUBLE QUOTATION MARK (QU) */
+  case 0x201dUL: /* RIGHT DOUBLE QUOTATION MARK (QU) */
+    return BRK_CLASS_QUOTE;
+
+  /* Hyphens & dashes (break allowed after) */
+  case 0x00adUL: /* SOFT HYPHEN (BA) */
+  case 0x2010UL: /* HYPHEN (BA) */
+  case 0x2013UL: /* EN DASH (BA) */
+  case 0x2014UL: /* EM DASH (B2) */
+    return BRK_CLASS_HYPHEN;
+
+  /* Currency symbols */
+  case 0x00a2UL: /* CENT SIGN */
+  case 0x00a3UL: /* POUND SIGN */
+  case 0x00a4UL: /* CURRENCY SIGN */
+  case 0x00a5UL: /* YEN SIGN */
+    return BRK_CLASS_NUM_CUR;
+
+  /* No-break-before punctuation */
+  case 0x2026UL: /* HORIZONTAL ELLIPSIS (IN) */
+    return BRK_CLASS_NBB;
+
+  default:
+    break;
+  }
+
+  /* Unicode space separators (EN QUAD .. HAIR SPACE) */
+  if (0x2000UL <= u && u <= 0x200aUL)
+    return BRK_CLASS_SPACE;
+
+  /* Currency Symbols block (includes EUR U+20AC, KIP U+20AD, etc.) */
+  if (0x20a0UL <= u && u <= 0x20cfUL)
+    return BRK_CLASS_NUM_CUR;
+
+  /* Combining Diacritical Marks */
+  if (0x0300UL <= u && u <= 0x036fUL)
+    return BRK_CLASS_NBB;
+
+  /* Unencoded slots in the Thai block */
+  if (0x0e00UL <= u && u <= 0x0e7fUL)
+    return BRK_CLASS_NBB;
+
+  return BRK_CLASS_ALPHA;
+}
+
 brk_op_t
 brk_op (brk_class_t prev, brk_class_t next)
 {
